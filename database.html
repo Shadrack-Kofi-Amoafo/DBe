@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Quiz</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --correct: #00b894;
+            --wrong: #d63031;
+            --bg: #e0e5ec;
+            --text: #2d3436;
+            --light: #ffffff;
+            --shadow-dark: #a3b1c6;
+            --shadow-light: #ffffff;
+            --chapter6: #fd79a8;
+            --chapter7: #0984e3;
+            --chapter8: #00b894;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .neumorph {
+            border-radius: 20px;
+            background: var(--bg);
+            box-shadow: 8px 8px 15px var(--shadow-dark),
+                        -8px -8px 15px var(--shadow-light);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .neumorph-btn {
+            border: none;
+            border-radius: 15px;
+            background: var(--bg);
+            box-shadow: 5px 5px 10px var(--shadow-dark),
+                       -5px -5px 10px var(--shadow-light);
+            transition: all 0.2s ease;
+            padding: 12px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            margin: 5px 0;
+        }
+
+        .neumorph-btn:active {
+            box-shadow: inset 3px 3px 5px var(--shadow-dark),
+                        inset -3px -3px 5px var(--shadow-light);
+        }
+
+        .chapter-btn {
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .chapter6 {
+            color: var(--chapter6);
+        }
+
+        .chapter7 {
+            color: var(--chapter7);
+        }
+
+        .chapter8 {
+            color: var(--chapter8);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: var(--bg);
+            box-shadow: inset 3px 3px 5px var(--shadow-dark),
+                        inset -3px -3px 5px var(--shadow-light);
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            padding: 15px;
+            border-radius: 15px;
+            background: var(--bg);
+            box-shadow: 5px 5px 10px var(--shadow-dark),
+                        -5px -5px 10px var(--shadow-light);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .option:hover {
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            box-shadow: inset 3px 3px 5px var(--shadow-dark),
+                        inset -3px -3px 5px var(--shadow-light);
+        }
+
+        .option.correct::after {
+            content: '✓';
+            position: absolute;
+            right: 15px;
+            color: var(--correct);
+            font-weight: bold;
+        }
+
+        .option.wrong::after {
+            content: '✗';
+            position: absolute;
+            right: 15px;
+            color: var(--wrong);
+            font-weight: bold;
+        }
+
+        .nav-btn {
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .next-btn {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .back-btn {
+            background-color: var(--bg);
+            box-shadow: 5px 5px 10px var(--shadow-dark),
+                        -5px -5px 10px var(--shadow-light);
+        }
+
+        .result-screen {
+            text-align: center;
+        }
+
+        .score {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: var(--primary);
+        }
+
+        @media (min-width: 500px) {
+            .container {
+                max-width: 500px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="chapter-screen" class="neumorph">
+            <h1>Database Quiz</h1>
+            <button id="chapter6-btn" class="neumorph-btn chapter-btn chapter6">Chapter 6: Normalization</button>
+            <button id="chapter7-btn" class="neumorph-btn chapter-btn chapter7">Chapter 7: SQL Basics</button>
+            <button id="chapter8-btn" class="neumorph-btn chapter-btn chapter8">Chapter 8: Advanced SQL</button>
+        </div>
+
+        <div id="quiz-screen" class="neumorph hidden">
+            <h2 id="chapter-title">Chapter 6: Normalization</h2>
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar" style="background-color: var(--chapter6);"></div>
+            </div>
+            <div id="question" class="question"></div>
+            <div id="options" class="options"></div>
+            <button id="next-btn" class="nav-btn next-btn" disabled>Next</button>
+            <button id="back-btn" class="nav-btn back-btn">Back to Chapters</button>
+        </div>
+
+        <div id="result-screen" class="neumorph hidden">
+            <h1>Quiz Completed!</h1>
+            <h2 id="result-chapter-title">Chapter 6: Normalization</h2>
+            <div id="score" class="score">Score: 0/0</div>
+            <button id="restart-btn" class="nav-btn next-btn">Try Again</button>
+            <button id="chapter-back-btn" class="nav-btn back-btn">Back to Chapters</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data for all chapters
+        const quizData = {
+            chapter6: {
+                title: "Chapter 6: Normalization of Database Tables",
+                color: "--chapter6",
+                questions: [
+                    {
+                        question: "Normalization works through a series of stages called normal forms.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Normalization is a process that is used for changing attributes to entities.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "In order to meet performance requirements, portions of the database design may need to be occasionally denormalized.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Denormalization produces a lower normal form.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The objective of normalization is to ensure that each table conforms to the concept of well-formed relations.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Relational models view data as part of a table or collection of tables in which all key values must be identified.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Repeating groups must be eliminated by ensuring that each row defines a single entity.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "A dependency of one nonprime attribute on another nonprime attribute is a partial dependency.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "Dependency diagrams are very helpful in getting a bird's-eye view of all the relationships among a table's attributes.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Dependencies that are based on only a part of a composite primary key are called transitive dependencies.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "All relational tables satisfy the 1NF requirements.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "In the context of partial dependencies, data redundancies occur because every row entry requires duplication of data.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Since a partial dependency can exist only if a table's primary key is composed of several attributes, if a table in 1NF has a single-attribute primary key, then the table is automatically in 2NF.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "It is possible for a table in 2NF to exhibit transitive dependency, where the primary key may rely on one or more nonprime attributes to functionally determine other nonprime attributes.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Data stored at their highest level of granularity are said to be atomic data.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "A table is in BCNF if every determinant in the table is a foreign key.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "A table is in fourth normal form if it is in third normal form and has no independent multivalued dependencies.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Normalization represents a micro view of the entities within the ERD.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The combination of normalization and ER modeling yields a useful ERD, whose entities can be translated into appropriate table structures.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Normalization purity is often easy to sustain in the modern database environment.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "A table is in Boyce-Codd normal form (BCNF) when every determinant in the table is a candidate key.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "From a structural point of view, 3NF is better than _____.",
+                        options: ["2NF", "3NF", "5NF", "6NF"],
+                        answer: 0
+                    },
+                    {
+                        question: "Normalization works through a series of stages called normal forms. For most purposes in business database design, _____ stages are as high as you need to go in the normalization process.",
+                        options: ["two", "three", "four", "five"],
+                        answer: 1
+                    },
+                    {
+                        question: "From a structural point of view, 2NF is better than _____.",
+                        options: ["1NF", "3NF", "4NF", "BCNF"],
+                        answer: 0
+                    },
+                    {
+                        question: "An attribute that is part of a key is known as a(n) _____ attribute.",
+                        options: ["important", "nonprime", "prime", "entity"],
+                        answer: 2
+                    },
+                    {
+                        question: "Attribute A _____ attribute B if all of the rows in the table that agree in value for attribute A also agree in value for attribute B.",
+                        options: ["determines", "derives from", "controls", "owns"],
+                        answer: 0
+                    },
+                    {
+                        question: "Some very specialized applications may require normalization beyond the _____.",
+                        options: ["1NF", "2NF", "3NF", "4NF"],
+                        answer: 3
+                    },
+                    {
+                        question: "Of the following normal forms, _____ is mostly of theoretical interest.",
+                        options: ["1NF", "3NF", "BCNF", "DKNF"],
+                        answer: 3
+                    },
+                    {
+                        question: "A table that has all key attributes defined, has no repeating groups, and all its attributes are dependent on the primary key is said to be in _____.",
+                        options: ["1NF", "2NF", "3NF", "4NF"],
+                        answer: 0
+                    },
+                    {
+                        question: "A(n) _____ exists when there are functional dependencies such that Y is functionally dependent on X, Z is functionally dependent on Y, and X is the primary key.",
+                        options: ["partial dependency", "repeating group", "atomic attribute", "transitive dependency"],
+                        answer: 3
+                    },
+                    {
+                        question: "A _____ derives its name from the fact that a collection of multiple entries of the same type can exist for any single key attribute occurrence.",
+                        options: ["partial dependency", "transitive dependency", "repeating group", "primary key"],
+                        answer: 2
+                    },
+                    {
+                        question: "A relational table must not contain a(n) _____.",
+                        options: ["entity", "attribute", "relationship", "repeating group"],
+                        answer: 3
+                    },
+                    {
+                        question: "In a(n) _____ diagram, the arrows above the attributes indicate all desirable dependencies.",
+                        options: ["Chen", "dependency", "functionality", "ER"],
+                        answer: 1
+                    },
+                    {
+                        question: "Dependencies based on only a part of a composite primary key are known as _____ dependencies.",
+                        options: ["primary", "partial", "incomplete", "composite"],
+                        answer: 1
+                    },
+                    {
+                        question: "If a table has multiple candidate keys and one of those candidate keys is a composite key, the table can have _____ based on this composite candidate key even when the primary key chosen is a single attribute.",
+                        options: ["Boyce-Codd normal forms", "redundancies", "time-variances", "partial dependencies"],
+                        answer: 3
+                    },
+                    {
+                        question: "A table that is in 2NF and contains no transitive dependencies is said to be in _____.",
+                        options: ["1NF", "2NF", "3NF", "4NF"],
+                        answer: 2
+                    },
+                    {
+                        question: "Improving _____ leads to more flexible queries.",
+                        options: ["atomicity", "normalization", "denormalization", "derived attribute"],
+                        answer: 0
+                    },
+                    {
+                        question: "An atomic attribute _____.",
+                        options: ["cannot exist in a relational table", "cannot be further subdivided", "displays multiplicity", "is always chosen to be a foreign key"],
+                        answer: 1
+                    },
+                    {
+                        question: "The most likely data type for a surrogate key is _____.",
+                        options: ["character", "date", "logical", "numeric"],
+                        answer: 3
+                    },
+                    {
+                        question: "Granularity refers to _____.",
+                        options: ["the size of a table", "the level of detail represented by the values in a table's row", "the number of attributes represented in a table", "the number of rows in a table"],
+                        answer: 1
+                    },
+                    {
+                        question: "From a system functionality point of view, _____ attribute values can be calculated when they are needed to write reports or invoices.",
+                        options: ["derived", "atomic", "granular", "historical"],
+                        answer: 0
+                    },
+                    {
+                        question: "In a real-world environment, we must strike a balance between design integrity and _____.",
+                        options: ["robustness", "flexibility", "uniqueness", "ease of use"],
+                        answer: 1
+                    },
+                    {
+                        question: "To generate a surrogate key, Microsoft Access uses a(n) _____ data type.",
+                        options: ["character", "sequence", "AutoNumber", "identity"],
+                        answer: 2
+                    },
+                    {
+                        question: "BCNF can be violated only if the table contains more than one _____ key.",
+                        options: ["primary", "candidate", "foreign", "secondary"],
+                        answer: 1
+                    },
+                    {
+                        question: "When a table contains only one candidate key, _____ are considered to be equivalent.",
+                        options: ["the 1NF and the 2NF", "the 3NF and the BCNF", "the 4NF and the 3NF", "the BCNF and the DKNF"],
+                        answer: 1
+                    },
+                    {
+                        question: "In a _____ situation, one key determines multiple values of two other attributes and those attributes are independent of each other.",
+                        options: ["multivalued dependency", "transitive dependency", "partial dependency", "functional dependency"],
+                        answer: 0
+                    },
+                    {
+                        question: "A table where all attributes are dependent on the primary key but are independent of each other, and no row contains two or more multivalued facts about an entity is said to be in _____.",
+                        options: ["1NF", "2NF", "3NF", "4NF"],
+                        answer: 3
+                    },
+                    {
+                        question: "A table is in 4NF if it is in 3NF, and _____.",
+                        options: ["all attributes must be dependent on the primary key and must be dependent on each other", "all attributes are unrelated", "it has no multivalued dependencies", "no column contains the same values"],
+                        answer: 2
+                    },
+                    {
+                        question: "An example of denormalization is using a _____ denormalized table to hold report data. This is required when creating a tabular report in which the columns represent data that are stored in the table as rows.",
+                        options: ["transitive", "3NF", "component", "temporary"],
+                        answer: 3
+                    },
+                    {
+                        question: "Data warehouse routinely uses _____ structures in its complex, multilevel, multisource data environment.",
+                        options: ["1NF", "2NF", "3NF", "4NF"],
+                        answer: 1
+                    },
+                    {
+                        question: "_____ databases reflect the ever-growing demand for greater scope and depth in the data on which decision support systems increasingly rely.",
+                        options: ["Normalized", "Data warehouse", "Temporary", "Report"],
+                        answer: 1
+                    }
+                ]
+            },
+            chapter7: {
+                title: "Chapter 7: Introduction to Structured Query Language (SQL)",
+                color: "--chapter7",
+                questions: [
+                    {
+                        question: "A database language enables the user to perform complex queries designed to transform the raw data into useful information.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "SQL is considered difficult to learn; its command set has a vocabulary of more than 300 words.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "The ANSI SQL standards are also accepted by the ISO.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The COMMIT command does not permanently save all changes. In order to do that, you must use SAVE.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "All SQL commands must be issued on a single line.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "Although SQL commands can be grouped together on a single line, complex command sequences are best shown on separate lines, with space between the SQL command and the command's components.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "An alias cannot be used when a table is required to be joined to itself in a recursive query.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "Oracle users can use the Access QBE (query by example) query generator.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "You can select partial table contents by naming the desired fields and by placing restrictions on the rows to be included in the output.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Comparison operators cannot be used to place restrictions on character-based attributes.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "String comparisons are made from left to right.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Date procedures are often more software-specific than other SQL procedures.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "SQL allows the use of logical restrictions on its inquiries such as OR, AND, and NOT.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "You cannot insert a row containing a null attribute value using SQL.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "ANSI-standard SQL allows the use of special operators in conjunction with the WHERE clause.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The conditional LIKE must be used in conjunction with wildcard characters.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Most SQL implementations yield case-insensitive searches.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "Some RDBMSs, such as Microsoft Access, automatically make the necessary conversions to eliminate case sensitivity.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The COUNT function is designed to tally the number of non-null 'values' of an attribute, and is often used in conjunction with the DISTINCT clause.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Numeric functions take one numeric parameter and return one value.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The SQL data manipulation command HAVING:",
+                        options: ["restricts the selection of rows based on a conditional expression.", "restricts the selection of grouped rows based on a condition.", "modifies an attribute’s values in one or more table’s rows.", "groups the selected rows based on one or more attributes."],
+                        answer: 1
+                    },
+                    {
+                        question: "The SQL command that allows a user to permanently save data changes is _____.",
+                        options: ["INSERT", "SELECT", "COMMIT", "UPDATE"],
+                        answer: 2
+                    },
+                    {
+                        question: "The _____ command defines a default value for a column when no value is given.",
+                        options: ["CHECK", "UNIQUE", "NOT NULL", "DEFAULT"],
+                        answer: 3
+                    },
+                    {
+                        question: "The _____ command restricts the selection of grouped rows based on a condition.",
+                        options: ["DISPLAY", "HAVING", "FROM", "CONVERT"],
+                        answer: 1
+                    },
+                    {
+                        question: "A(n) _____ query specifies which data should be retrieved and how it should be filtered, aggregated, and displayed.",
+                        options: ["INSERT", "SELECT", "COMMIT", "UPDATE"],
+                        answer: 1
+                    },
+                    {
+                        question: "A(n) _____ is an alternate name given to a column or table in any SQL statement.",
+                        options: ["alias", "data type", "stored function", "trigger"],
+                        answer: 0
+                    },
+                    {
+                        question: "According to the rules of precedence, which of the following computations should be completed first?",
+                        options: ["Additions and subtractions", "Multiplications and divisions", "Operations within parentheses", "Power operations"],
+                        answer: 2
+                    },
+                    {
+                        question: "Which query is used to list a unique value for V_CODE, where the list will produce only a list of those values that are different from one another?",
+                        options: ["SELECT ONLY V_CODE FROM PRODUCT;", "SELECT UNIQUE V_CODE FROM PRODUCT;", "SELECT DIFFERENT V_CODE FROM PRODUCT;", "SELECT DISTINCT V_CODE FROM PRODUCT;"],
+                        answer: 3
+                    },
+                    {
+                        question: "When using a(n) _____ join, only rows from the tables that match on a common value are returned.",
+                        options: ["full", "outer", "inner", "set"],
+                        answer: 2
+                    },
+                    {
+                        question: "A(n) _____ join will select only the rows with matching values in the common attribute(s).",
+                        options: ["natural", "outer", "full", "cross"],
+                        answer: 0
+                    },
+                    {
+                        question: "If a designer wishes to create an inner join, but the two tables do not have a commonly named attribute, he can use a(n) _____ clause.",
+                        options: ["OF", "USING", "HAS", "JOIN ON"],
+                        answer: 3
+                    },
+                    {
+                        question: "A(n) _____ join returns not only the rows matching the join condition (that is, rows with matching values in the common columns) but also the rows with unmatched values.",
+                        options: ["outer", "inner", "equi-", "cross"],
+                        answer: 0
+                    },
+                    {
+                        question: "The syntax for a left outer join is _____.",
+                        options: ["SELECT column-list FROM table1 OUTER JOIN table2 LEFT WHERE join-condition", "SELECT column-list FROM table1 LEFT [OUTER] JOIN table2 ON join-condition", "SELECT column-list WHERE LEFT table1 = table", "SELECT column-list FROM table1 LEFT table2 [JOIN] WHERE join-condition"],
+                        answer: 1
+                    },
+                    {
+                        question: "A(n) _____ join performs a relational product (also known as the Cartesian product) of two tables.",
+                        options: ["full", "cross", "natural", "equi-"],
+                        answer: 1
+                    },
+                    {
+                        question: "How many rows would be returned from a cross join of tables A and B, if A contains 8 rows and B contains 18?",
+                        options: ["8", "18", "26", "144"],
+                        answer: 3
+                    },
+                    {
+                        question: "Which comparison operator indicates a value is not equal?",
+                        options: ["<", "<=", ">=", "<>"],
+                        answer: 3
+                    },
+                    {
+                        question: "What type of command does this SQL statement use? SELECT P_CODE, P_DESCRIPT, P_PRICE_V_NAME FROM PRODUCT, VENDOR WHERE PRODUCT.V_CODE=VENDOR.V_CODE",
+                        options: ["set operator", "natural join", "\"old-style\" join", "procedural statement"],
+                        answer: 2
+                    },
+                    {
+                        question: "The special operator used to check whether an attribute value is within a range of values is _____.",
+                        options: ["BETWEEN", "NULL", "LIKE", "IN"],
+                        answer: 0
+                    },
+                    {
+                        question: "The special operator used to check whether an attribute value matches a given string pattern is _____.",
+                        options: ["BETWEEN", "IS NULL", "LIKE", "IN"],
+                        answer: 2
+                    },
+                    {
+                        question: "The SQL aggregate function that gives the number of rows containing non-null values for a given column is _____.",
+                        options: ["COUNT", "MIN", "MAX", "SUM"],
+                        answer: 0
+                    },
+                    {
+                        question: "A(n) _____ is a query that is embedded (or nested) inside another query.",
+                        options: ["alias", "operator", "subquery", "view"],
+                        answer: 2
+                    },
+                    {
+                        question: "In subquery terminology, the first query in the SQL statement is known as the _____ query.",
+                        options: ["outer", "left", "inner", "base"],
+                        answer: 0
+                    },
+                    {
+                        question: "The special operator used to check whether a subquery returns any rows is _____.",
+                        options: ["BETWEEN", "EXISTS", "LIKE", "IN"],
+                        answer: 1
+                    },
+                    {
+                        question: "Which is a feature of a correlated subquery?",
+                        options: ["The inner subquery executes first.", "The outer subquery initiates the process of execution in a subquery.", "The inner subquery initiates the process of execution in a subquery.", "The outer subquery executes independent of the inner subquery."],
+                        answer: 1
+                    },
+                    {
+                        question: "The _____ function returns the current system date in MS Access.",
+                        options: ["TO_DATE()", "SYSDATE()", "DATE()", "TODAY()"],
+                        answer: 2
+                    },
+                    {
+                        question: "When using the Oracle TO_DATE function, the code _____ represents a three-letter month name.",
+                        options: ["MON", "MM3", "MONTH", "MM"],
+                        answer: 0
+                    },
+                    {
+                        question: "_____ is a string function that returns the number of characters in a string value.",
+                        options: ["LENGTH", "SUBSTRING", "CONCAT", "UCASE"],
+                        answer: 0
+                    }
+                ]
+            },
+            chapter8: {
+                title: "Chapter 8: Advanced SQL",
+                color: "--chapter8",
+                questions: [
+                    {
+                        question: "BEFORE means before the changes are made in memory but after the changes are permanently saved to disk.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "A common practice is to create a(n) _____ on any field that is used as a search key, in comparison operations in a conditional expression, or when a user wants to list rows in a specific order.",
+                        options: ["index", "primary key", "foreign key", "candidate key"],
+                        answer: 0
+                    },
+                    {
+                        question: "The purpose of a(n) _____ is to reduce the number of I/O operations and thus increase processing speed.",
+                        options: ["index", "primary key", "foreign key", "candidate key"],
+                        answer: 0
+                    },
+                    {
+                        question: "A(n) _____ is a block of PL/SQL code that is executed automatically by the DBMS when a specific event occurs.",
+                        options: ["stored function", "stored procedure", "trigger", "cursor"],
+                        answer: 2
+                    },
+                    {
+                        question: "A _____ is a named collection of procedural and SQL statements.",
+                        options: ["trigger", "stored procedure", "cursor", "view"],
+                        answer: 1
+                    },
+                    {
+                        question: "When joining two tables, you can use table aliases for readability and to avoid ambiguity.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The SQL data manipulation command UNION combines the rows from two or more queries.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The JOIN ON clause is used when the two tables being joined have a common attribute name.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "A recursive query uses a self-join to process data within a single table.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "A correlated subquery executes only once.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "A stored procedure is a named collection of PL/SQL (or other procedural SQL) statements.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Triggers are typically used to enforce business rules.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Indexes are automatically created when a table's primary key is defined.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "A transaction begins with the first SQL statement that changes the database and ends with a COMMIT or ROLLBACK statement.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The DBMS automatically issues a COMMIT statement after every SQL statement.",
+                        options: ["True", "False"],
+                        answer: 1
+                    },
+                    {
+                        question: "A common method to optimize query performance is to use an index.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "A stored function is typically used for data validation or to encapsulate complex calculations.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "A view is a virtual table based on a SQL SELECT query.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "Cursors are used to process individual rows returned by a query.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The ACID properties (Atomicity, Consistency, Isolation, Durability) ensure the integrity of transactions.",
+                        options: ["True", "False"],
+                        answer: 0
+                    },
+                    {
+                        question: "The SQL command that returns only the rows that appear in both of the result sets is _____.",
+                        options: ["UNION", "INTERSECT", "EXCEPT", "MINUS"],
+                        answer: 1
+                    },
+                    {
+                        question: "The SQL command that returns all rows from the first query that are not found in the second query is _____.",
+                        options: ["UNION", "INTERSECT", "EXCEPT", "JOIN"],
+                        answer: 2
+                    },
+                    {
+                        question: "A _____ allows you to retrieve data from multiple tables and display them as if they were one table.",
+                        options: ["subquery", "view", "index", "trigger"],
+                        answer: 1
+                    },
+                    {
+                        question: "Which of the following is NOT a characteristic of a transaction?",
+                        options: ["Atomicity", "Consistency", "Isolation", "Efficiency"],
+                        answer: 3
+                    },
+                    {
+                        question: "The SQL command to save changes permanently to the database is _____.",
+                        options: ["SAVE", "STORE", "COMMIT", "WRITE"],
+                        answer: 2
+                    },
+                    {
+                        question: "To undo changes made during a transaction, you would use the _____ command.",
+                        options: ["UNDO", "REVERT", "ROLLBACK", "DELETE"],
+                        answer: 2
+                    },
+                    {
+                        question: "A trigger is associated with a(n) _____.",
+                        options: ["table", "view", "stored procedure", "index"],
+                        answer: 0
+                    },
+                    {
+                        question: "Which type of join includes all rows from both tables, with NULLs in the columns from the table that doesn't have a match?",
+                        options: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL OUTER JOIN"],
+                        answer: 3
+                    },
+                    {
+                        question: "A _____ is a named group of SQL statements that can be executed as a unit.",
+                        options: ["trigger", "cursor", "stored procedure", "view"],
+                        answer: 2
+                    },
+                    {
+                        question: "To enforce referential integrity automatically, you would typically use _____.",
+                        options: ["CHECK constraints", "foreign keys", "indexes", "triggers"],
+                        answer: 1
+                    },
+                    {
+                        question: "What does the `EXISTS` operator do in a subquery?",
+                        options: ["Checks if any rows are returned by the subquery.", "Returns the count of rows returned by the subquery.", "Returns the first row from the subquery.", "Checks if a value exists in the main query."],
+                        answer: 0
+                    },
+                    {
+                        question: "Which of the following is a disadvantage of using indexes?",
+                        options: ["Improved query performance", "Faster data retrieval", "Increased storage space", "Reduced data redundancy"],
+                        answer: 2
+                    },
+                    {
+                        question: "A `COMMIT` statement in a transaction makes the changes _____.",
+                        options: ["temporary", "permanent", "undoable", "visible only to the current user"],
+                        answer: 1
+                    },
+                    {
+                        question: "What is the primary purpose of a `VIEW` in SQL?",
+                        options: ["To store data permanently", "To improve data entry efficiency", "To provide a simplified, customized, and secure way to look at data", "To enforce data validation rules"],
+                        answer: 2
+                    },
+                    {
+                        question: "A _____ allows row-by-row processing of query results.",
+                        options: ["trigger", "stored procedure", "view", "cursor"],
+                        answer: 3
+                    },
+                    {
+                        question: "Which of the following is an example of a DDL (Data Definition Language) command?",
+                        options: ["SELECT", "INSERT", "CREATE TABLE", "UPDATE"],
+                        answer: 2
+                    },
+                    {
+                        question: "Which of the following is an example of a DML (Data Manipulation Language) command?",
+                        options: ["ALTER TABLE", "DROP INDEX", "DELETE", "CREATE VIEW"],
+                        answer: 2
+                    },
+                    {
+                        question: "To change the structure of an existing table, you would use the _____ command.",
+                        options: ["MODIFY TABLE", "ALTER TABLE", "CHANGE TABLE", "UPDATE TABLE"],
+                        answer: 1
+                    },
+                    {
+                        question: "Which clause is used to filter results based on aggregate functions?",
+                        options: ["WHERE", "GROUP BY", "ORDER BY", "HAVING"],
+                        answer: 3
+                    },
+                    {
+                        question: "The `ROLLBACK` command will _____ all changes made since the last `COMMIT` or `ROLLBACK`.",
+                        options: ["save", "undo", "display", "validate"],
+                        answer: 1
+                    }
+                ]
+            }
+        };
+
+        // DOM Elements
+        const chapterScreen = document.getElementById('chapter-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const chapterTitle = document.getElementById('chapter-title');
+        const resultChapterTitle = document.getElementById('result-chapter-title');
+        const questionElement = document.getElementById('question');
+        const optionsContainer = document.getElementById('options');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreElement = document.getElementById('score');
+
+        // Buttons
+        const chapter6Btn = document.getElementById('chapter6-btn');
+        const chapter7Btn = document.getElementById('chapter7-btn');
+        const chapter8Btn = document.getElementById('chapter8-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const backBtn = document.getElementById('back-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const chapterBackBtn = document.getElementById('chapter-back-btn');
+
+        // Quiz state
+        let currentChapter = null;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+
+        // Event listeners
+        chapter6Btn.addEventListener('click', () => startChapter('chapter6'));
+        chapter7Btn.addEventListener('click', () => startChapter('chapter7'));
+        chapter8Btn.addEventListener('click', () => startChapter('chapter8'));
+        nextBtn.addEventListener('click', nextQuestion);
+        backBtn.addEventListener('click', backToChapters);
+        restartBtn.addEventListener('click', restartQuiz);
+        chapterBackBtn.addEventListener('click', backToChapters);
+
+        function startChapter(chapter) {
+            currentChapter = chapter;
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            // Update UI for chapter
+            chapterTitle.textContent = quizData[chapter].title;
+            resultChapterTitle.textContent = quizData[chapter].title;
+            progressBar.style.backgroundColor = `var(${quizData[chapter].color})`;
+            
+            // Show quiz screen
+            chapterScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const questions = quizData[currentChapter].questions;
+            const question = questions[currentQuestionIndex];
+            
+            // Update progress
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            questionElement.textContent = question.question;
+            
+            // Create options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+        }
+
+        function resetState() {
+            nextBtn.disabled = true;
+            selectedOption = null;
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectOption(index) {
+            if (nextBtn.disabled === false) return; // Prevent re-selecting
+            
+            selectedOption = index;
+            const questions = quizData[currentChapter].questions;
+            const correctIndex = questions[currentQuestionIndex].answer;
+            const options = document.querySelectorAll('.option');
+            
+            // Disable all options
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Mark selected option
+            options[index].classList.add('selected');
+            
+            // Show feedback
+            if (index === correctIndex) {
+                options[index].classList.add('correct');
+                score++;
+            } else {
+                options[index].classList.add('wrong');
+                options[correctIndex].classList.add('correct');
+            }
+            
+            nextBtn.disabled = false;
+        }
+
+        function nextQuestion() {
+            const questions = quizData[currentChapter].questions;
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const questions = quizData[currentChapter].questions;
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            scoreElement.textContent = `Score: ${score}/${questions.length}`;
+        }
+
+        function restartQuiz() {
+            startChapter(currentChapter);
+        }
+
+        function backToChapters() {
+            chapterScreen.classList.remove('hidden');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
